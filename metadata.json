@@ -1,0 +1,9 @@
+{
+  "name": "Win 2026 | 智慧選戰指揮系統",
+  "description": "專為 2026 台灣地方選舉打造的 AI 戰略品牌指揮平台，提供戰略 DNA 定位、文宣自動產線與攻防決策支援。",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}
