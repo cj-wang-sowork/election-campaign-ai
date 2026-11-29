@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --safe-area-inset-bottom: env(safe-area-inset-bottom);
+}
+body {
+    font-family: 'Noto Sans TC', 'Montserrat', sans-serif;
+    background-color: #F8F9FA;
+    color: #1A1A1A;
+    overflow-x: hidden;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+}
+.glass {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.glass-dark {
+    background: rgba(26, 26, 26, 0.95);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.text-gradient {
+    background: linear-gradient(135deg, #FF6B35, #E85D04);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+/* Mobile Specific Optimization */
+@media (max-width: 640px) {
+    .mobile-p-safe {
+        padding-bottom: calc(5rem + var(--safe-area-inset-bottom));
+    }
+}
+.custom-scrollbar::-webkit-scrollbar {
+    width: 0px;
+    background: transparent;
+}
