@@ -3,7 +3,7 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { BrandDNA, CandidateProfile } from "../types";
 import { dbService } from "./dbService";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
 export const geminiPro = 'gemini-3-pro-preview';
 export const geminiFlash = 'gemini-3-flash-preview';
 

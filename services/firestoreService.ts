@@ -13,7 +13,7 @@ import {
   serverTimestamp,
   Firestore
 } from "firebase/firestore";
-import { getAuth } from "firebase/auth";
+import { getAuth, Auth } from "firebase/auth";
 import { BrandDNA, CandidateProfile } from "../types";
 
 const env = (import.meta as any).env || {};
@@ -29,9 +29,12 @@ const firebaseConfig = {
   measurementId: env.VITE_FIREBASE_MEASUREMENT_ID
 };
 
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-export const auth = getAuth(app);
-export const db = getFirestore(app);
+// 沒有設定 Firebase 時不初始化，App 會以訪客模式運作（資料只存在本機）
+export const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
+
+const app = isFirebaseConfigured ? (!getApps().length ? initializeApp(firebaseConfig) : getApp()) : null;
+export const auth: Auth = app ? getAuth(app) : ({ currentUser: null } as unknown as Auth);
+export const db: Firestore | null = app ? getFirestore(app) : null;
 
 // 判斷是否為訪客或模擬使用者
 const isMockUser = () => {
@@ -57,9 +60,9 @@ export const firestoreService = {
 
   // --- 使用者文件 ---
   ensureUserDoc: async (uid: string, data: any) => {
-    if (isMockUser()) return; // 試用模式不寫入雲端
+    if (!db || isMockUser()) return; // 未設定 Firebase 或試用模式時不寫入雲端
     try {
-      const userRef = doc(db, "users", uid);
+      const userRef = doc(db!, "users", uid);
       const snap = await getDoc(userRef);
       if (!snap.exists()) {
         await setDoc(userRef, {
@@ -81,7 +84,7 @@ export const firestoreService = {
     if (!firestoreService.isAvailable()) return;
     try {
       const userId = getUserId();
-      const docRef = doc(db, "candidates", userId);
+      const docRef = doc(db!, "candidates", userId);
       await setDoc(docRef, { ...profile, userId, lastSync: serverTimestamp() }, { merge: true });
     } catch (e) {
       console.warn("Firestore saveCandidate skipped:", e);
@@ -93,7 +96,7 @@ export const firestoreService = {
     if (!firestoreService.isAvailable()) return;
     try {
       const userId = getUserId();
-      const docRef = doc(db, "dna_strategies", dna.id);
+      const docRef = doc(db!, "dna_strategies", dna.id);
       await setDoc(docRef, { 
         ...dna, 
         userId, 
@@ -109,7 +112,7 @@ export const firestoreService = {
     try {
       const userId = getUserId();
       const q = query(
-        collection(db, "dna_strategies"), 
+        collection(db!, "dna_strategies"), 
         where("userId", "==", userId),
         orderBy("lastSync", "desc")
       );

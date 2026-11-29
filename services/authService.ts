@@ -1,5 +1,6 @@
 import { 
-  auth 
+  auth,
+  isFirebaseConfigured
 } from "./firestoreService";
 import { 
   signInWithPopup, 
@@ -35,6 +36,16 @@ const createMockUser = (name: string, email: string): any => ({
 let mockAuthStateListener: ((user: any) => void) | null = null;
 
 /**
+ * 未設定 Firebase 時，提示使用者改用訪客模式
+ */
+const requireFirebase = () => {
+  if (!isFirebaseConfigured) {
+    alert("尚未設定 Firebase，請使用訪客模式體驗，或在 .env.local 填入 Firebase 設定。");
+    throw new Error("Firebase is not configured");
+  }
+};
+
+/**
  * 處理驗證錯誤
  */
 const handleAuthError = (error: any) => {
@@ -61,6 +72,7 @@ export const authService = {
   },
 
   signInWithGoogle: async () => {
+    requireFirebase();
     try {
       return await signInWithPopup(auth, googleProvider);
     } catch (error) {
@@ -69,6 +81,7 @@ export const authService = {
   },
 
   signInWithGoogleRedirect: async () => {
+    requireFirebase();
     try {
       return await signInWithRedirect(auth, googleProvider);
     } catch (error) {
@@ -77,6 +90,7 @@ export const authService = {
   },
 
   sendEmailLink: async (email: string) => {
+    requireFirebase();
     try {
       const actionCodeSettings = {
         url: window.location.origin,
@@ -90,6 +104,7 @@ export const authService = {
   },
 
   completeEmailLinkSignIn: async () => {
+    if (!isFirebaseConfigured) return null;
     try {
       if (isSignInWithEmailLink(auth, window.location.href)) {
         let email = localStorage.getItem('emailForSignIn');
@@ -110,7 +125,7 @@ export const authService = {
 
   signOut: async () => {
     localStorage.removeItem('guestUser');
-    await signOut(auth);
+    if (isFirebaseConfigured) await signOut(auth);
     if (mockAuthStateListener) mockAuthStateListener(null);
   },
 
@@ -122,6 +137,12 @@ export const authService = {
     if (savedGuest) {
       const user = JSON.parse(savedGuest);
       callback(user);
+    }
+
+    // 沒有設定 Firebase：只使用訪客模式
+    if (!isFirebaseConfigured) {
+      if (!savedGuest) callback(null);
+      return () => {};
     }
 
     // 監聽真實 Firebase 狀態
