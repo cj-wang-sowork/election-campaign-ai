@@ -37,7 +37,7 @@ const ContentLab: React.FC<{ dna: BrandDNA & { visualDNA?: string }, prefilledTo
   const handleGenImg = async () => {
     setImgLoading(true);
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
       const prompt = await translateToCampaignPrompt(topic, dna);
       const parts: any[] = [];
       if (dna.visualDNA) parts.push({ inlineData: { data: dna.visualDNA.split(',')[1], mimeType: 'image/jpeg' } });
