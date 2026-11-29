@@ -13,10 +13,7 @@ An AI-powered campaign command center prototype for Taiwan's local elections, bu
 **🔗 線上示範 Live demo：<https://cj-wang-sowork.github.io/election-campaign-ai/>**
 （輸入任意名稱進入訪客模式即可瀏覽；示範站沒有設定 API key，AI 生成功能請在本機填入自己的 key）
 
-<p align="center">
-  <img src="docs/screenshot-login.png" width="49%" alt="登入頁">
-  <img src="docs/screenshot-content.png" width="49%" alt="戰略文宣">
-</p>
+![登入頁、戰略文宣、行程講稿、攻防決策畫面](docs/screenshots.jpg)
 
 ## 功能模組
 
